@@ -1,0 +1,27 @@
+{
+ "name": "Tuned Dec 30, 2026",
+ "rating": {
+  "players": 0.6343,
+  "thin": -3.0152,
+  "old_rating": 0.3021,
+  "altitude": 1.3911,
+  "out_of_race": -1.702
+ },
+ "luck_share": 0.3,
+ "lineup_weights": [
+  0.7001,
+  0.1196
+ ],
+ "curve": [
+  -0.02817,
+  0.13857
+ ],
+ "points_low": [
+  -1.922,
+  -0.838
+ ],
+ "points_high": [
+  1.662,
+  2.152
+ ]
+}

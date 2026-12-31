@@ -1,0 +1,32 @@
+KENTUCKY PLAN, written Dec 31, 2026 about 5:40 AM ET, before any rating was built or scored.
+
+Goal: the best honest prediction for every Kentucky game, for every team, all year.
+
+BASKETBALL (men and women, same method, separate settings)
+Data: ESPN box scores and schedules through sportsdataverse, 2010 to Dec 29, 2026. Closing spreads from the play-by-play files (men 2014 to 2023, 2026, 2027; women 2023, 2026, 2027), totals and opening lines from ESPN's odds feed for games with a power conference team.
+Number: opponent-adjusted team rating, rebuilt each day from earlier games only, with recent games counting more, starting from last season's rating and from what this season's players did last season wherever they played.
+Ideas to try, one at a time, each kept only if it lowers the miss on the CHOOSE seasons:
+ a. how fast old games fade            b. how hard to lean on the starting value
+ c. taming blowouts                    d. taking luck out of three-point shooting
+ e. last season's players (returners and transfers) in the starting value
+ f. each school's own home edge        g. rest
+ h. who is out: value of regulars who miss the game
+LEARN on 2011 to 2021. CHOOSE on 2022 and 2023. JUDGE ONCE on 2024 to 2027 (to Dec 29).
+Scores: average miss and typical miss on the final margin, share of winners, Brier score, all beside the closing line where there is one. Ranges by redrawing whole days.
+Line weight: how much our number deserves beside the closing line, learned on 2019 to 2023, judged on 2026 and 2027.
+Total: same, and the record of the over/under lean against the posted total.
+Extra look, not used to set anything: the same scores on Kentucky games only and on SEC games only.
+
+OTHER HEAD-TO-HEAD TEAMS (football, baseball, softball, volleyball, men's soccer, women's soccer)
+One rating program fed by ESPN's daily scoreboards, all Division I games. Learn settings on older seasons, judge once on the newest finished season. Baseball and softball first, they start in February.
+
+NO HEAD-TO-HEAD SCORE OR NO FREE DATA FOR THE FIELD (gymnastics, rifle, swimming, track, cross country, golf, tennis, STUNT)
+Next event, last result, ranking where the school shows it. No made-up percentages.
+
+A number that fails its test is shown with the failed test beside it, or not shown.
+
+FROZEN SETTINGS, written about 6:05 AM before any 2024 to 2027 game was scored.
+Men: prior worth 4 games, conference shift 20, half-life 60 days, one game can't move a team by more than a 25 point surprise, 35% of three-point luck removed, last season's players in the starting value, missing players x1.3, school's own home edge x0.9, second night in a row -1.4, favorites of 15 or more stretched 5%.
+Women: same but prior 3.5 games, conference shift 15, missing players x1.0, no school home edge, no second-night rule, favorites of 15 or more stretched 5%.
+Totals: prior 4 games, half-life 60, three-point luck 30% men, none women.
+Win chance: normal curve, spread learned through 2023. Line weight learned on men 2019 to 2023 lines (women 2023 lines), exact 2.5 lines dropped because the files use 2.5 as a filler.

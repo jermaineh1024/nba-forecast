@@ -1,0 +1,39 @@
+THE NEXT FOUR QUESTIONS (ChatGPT's list), plan written before any result was seen. Dec 30, 2026, 7:20 PM.
+
+New data: the league's own injury reports, one PDF an hour (every 15 minutes since Dec 22, 2025), and ESPN's stored opening and closing lines. Both can be read from the workspace now.
+
+WHEN  10 AM  = the report stamped 9:30 AM ET (9:45 since Dec 22, 2025), the last one before the 10 AM lock.
+      5:30   = the report stamped 5:30 PM ET, the one the evening sheet sees.
+      tip    = the last report stamped 15 minutes or more before that game's tip.
+      in     = who really played (the after-lineups number).
+Learn on Oct 2021 to Apr 2023 only. Judge on Oct 2023 to Dec 29, 2026, both teams with 20 games played. Honest limit: winners on those seasons have been looked at before; who is listed at 10 AM and what it does to the number has not.
+
+1 CAN THE BIG-NEWS GAMES BE SPOTTED BEFORE THE NEWS?
+  Size of news = how far my margin moves from 10 AM to who really played, same formula at both ends. Big = 4 points or more.
+  Also split the first 9% (4 points or more against a number made with no report at all): how much was already in the 10 AM report, the 5:30 report, the last report, and how much never showed.
+  Risk at 10 AM: (a) straight from each listed player's chance to play and what he is worth; (b) learned, with schedule facts added; (c) the simplest rule, "his best listed doubt is worth 4 or more".
+  Mark: flag the riskiest fifth of games. Catching half or more of the big ones = yes. 35 to 50% = partly. Under 35% = no (20% is luck).
+  Then: did waiting help in the flagged games, against the opening and closing line on the same games?
+
+2 SAME INFORMATION, SAME TIME
+  Engine against trial at 10 AM, 5:30 and tip: same statuses, same minutes, same team totals. Player games projected for 18 or more minutes at that time, who then played. Average miss on points, rebounds, assists.
+  Engine against the book: my 10 AM number beside the opening line, my tip number beside the closing line.
+
+3 BY KIND OF GAME, groups fixed now
+  Predictable: my 10 AM pick is 70% or more. Middle: 60 to 70. Uncertain: under 60.
+  Lineup news after 10 AM: big (4 or more points), some (1 to 4), little (under 1).
+  Winners, Brier, margin miss at 10 AM, tip and in, with the closing line on the same games. Player points, engine against trial, in the same groups.
+
+4 IS IT REAL OR LUCK?
+  95% intervals from redrawing whole game days, 10,000 times. Holm's correction across every claim made here. And how many live player games it takes before the trial's gain could show.
+
+Nothing live changes because of this test. The trial keeps running; the engine stays the main one.
+
+ADDED 7:56 PM, before any player line was compared with a result:
+5 PLAYER POINTS AGAINST THE BOOK'S OWN LINES. ESPN still keeps sportsbook over/under lines for player points for 2023-24 (DraftKings), most of 2024-25 and fall 2025 (ESPN BET) and this season (DraftKings).
+  Same information: my numbers from the last report before tip beside the last line; my 10 AM numbers beside the opening line.
+  a. Who is closer to what he scored. The line is a middle, not an average, so my number is turned into its middle first (the sheet's own range table, learned before Jan 17, 2023).
+  b. The sheet's "Check a price" idea: my chance of going over (or under) against what that price needs. Bets counted where I am 3, 5 and 10 or more points above it: share won, share needed, return on a pretend $100 each. Engine and trial.
+  Pass: 95% interval of the return, whole game days redrawn, above zero. Otherwise the sheet should not suggest my player chances beat the price.
+
+ADDED 8:02 PM, after seeing player points against the lines (and because the sheet's price checker covers winners too): the same count for moneylines and spreads, real prices, my 10 AM number at the opening price and my last number before tip at the closing price. Bets counted where my chance is 3 and 5 points or more above what the price needs.

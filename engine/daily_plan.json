@@ -1,0 +1,48 @@
+{
+ "lineup_weights": [
+  0.5012,
+  0.1351
+ ],
+ "minutes_with_starters": [
+  0.8449,
+  9.665,
+  -7.4023,
+  2.7735,
+  2.2153
+ ],
+ "total": [
+  0.4176,
+  0.5471,
+  0.2201,
+  0.1296
+ ],
+ "points_low": [
+  -1.979,
+  -0.688
+ ],
+ "points_high": [
+  1.551,
+  2.455
+ ],
+ "scoring_rate": "last 30 days count most (half-life 30 days), 200 minutes of his longer record (half-life 200 days), 100 minutes of a low-minute player",
+ "plays_by_status": {
+  "O": 0.02,
+  "D": 0.08,
+  "Q": 0.58,
+  "P": 0.93,
+  "A": 0.98
+ },
+ "status_source": "How often 60,000 regulars sat by their 8:30 a.m. listing, Oct 2023 to Dec 28, 2026",
+ "cover": {
+  "weight": 0.2,
+  "spread_of_results": 14.0,
+  "note": "My number gets 20% of the say against the line at the lock. That matches how often gaps of 3 or more covered the opening line in the test (52.6% of 705)."
+ },
+ "call": {
+  "gap": 3.0,
+  "stake": 100,
+  "rule": "A pretend $100 on my side of the spread when my number is 3 or more points from the line at the lock. No other pretend bets."
+ },
+ "fitted_on": "Games before Jan 17, 2023",
+ "sealed": "2026-12-29T16:44:10+00:00"
+}

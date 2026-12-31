@@ -1,0 +1,123 @@
+{
+ "rating": {
+  "players": 0.7768,
+  "old_rating": 0.1751,
+  "altitude": 1.558
+ },
+ "ideas": {
+  "matchups": {
+   "meaning": "How these scorers have done against these defenders before",
+   "weights": {
+    "history": 0.3479
+   },
+   "trust": 0.72,
+   "beside_open": 0.939
+  },
+  "rotations": {
+   "meaning": "Healthy players' recent minutes against their season minutes, times how good they are",
+   "weights": {
+    "shift": 0.0246
+   },
+   "trust": 0.0,
+   "beside_open": 6.016
+  },
+  "fatigue": {
+   "meaning": "Second night in a row, 3 games in 4 nights, games in a week, miles, time zones, overtime last night, heavy minutes for the top five",
+   "weights": {
+    "f_b2b": -1.5976,
+    "f_three4": -0.0709,
+    "f_week": 1.1195,
+    "f_miles": 0.2754,
+    "f_zones": -0.1894,
+    "f_ot": -1.501,
+    "f_load": -1.0071
+   },
+   "trust": 0.89,
+   "beside_open": 0.556
+  },
+  "shot_quality": {
+   "meaning": "Threes made or allowed beyond what shots from those spots are usually worth",
+   "weights": {
+    "l_l3": -0.0988,
+    "l_o_l3": 0.2078
+   },
+   "trust": 0.75,
+   "beside_open": 1.193
+  },
+  "coaching": {
+   "meaning": "After-timeout plays, second halves against first halves, and rematches",
+   "weights": {
+    "c_ato": 0.0324,
+    "c_second": -0.0914,
+    "c_rematch": 0.0083
+   },
+   "trust": 0.46,
+   "beside_open": 1.007
+  },
+  "tactics": {
+   "meaning": "Attacking what the other side gives up: rim, midrange, threes, fast breaks, second chances, free throws",
+   "weights": {
+    "clash": 0.0104
+   },
+   "trust": 0.81,
+   "beside_open": 0.694
+  },
+  "injuries": {
+   "meaning": "What the league's 8:30 a.m. injury report adds to knowing who missed the last game",
+   "weights": {
+    "report_news": 0.3674
+   },
+   "trust": 0.89,
+   "beside_open": 0.375
+  }
+ },
+ "weight_beside_open": 0.611,
+ "curves": {
+  "open": [
+   0.00761,
+   0.14063
+  ],
+  "close": [
+   0.01051,
+   0.14052
+  ],
+  "old": [
+   0.02546,
+   0.14896
+  ],
+  "rating": [
+   0.00068,
+   0.14727
+  ],
+  "full": [
+   -0.03336,
+   0.15262
+  ],
+  "full_report": [
+   -0.05495,
+   0.14467
+  ],
+  "mix": [
+   -0.03108,
+   0.15408
+  ]
+ },
+ "sealed": "2026-12-29T16:05:50+00:00",
+ "fixed_time": "The morning of the game: every game through the night before, nothing from the day itself. The injuries idea adds the 8:30 a.m. ET league injury report.",
+ "build_games": "Oct 2012 to Jan 16, 2023, both teams with 20+ games",
+ "test_games": "Oct 2023 to Dec 28, 2026, both teams with 20+ games, opening line on file, line moved 10 points or less",
+ "main_questions": [
+  "Does the mix (opening line plus weight_beside_open of the gap to my full number) beat the opening line on Brier score?",
+  "When my full number differs from the opening line, does the line move toward it by the close?"
+ ],
+ "gap_rule": "3 points or more",
+ "pass_rule": "99% interval, redrawing whole game days 10,000 times, entirely on the good side of zero",
+ "side_checks": [
+  "each idea alone beside the new rating and beside the opening line",
+  "by season",
+  "games where neither team played the night before",
+  "median of about ten books in 2023-24",
+  "covering the opening number at gaps of 3+ (52.4% needed at -110)",
+  "the frozen method as the control"
+ ]
+}

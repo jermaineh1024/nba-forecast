@@ -1,0 +1,29 @@
+KENTUCKY NUMBERS, results, Dec 31, 2026. Plan: PLAN6.txt (written before any scoring). Built and judged between 5:24 and 7:40 AM ET.
+
+BASKETBALL METHOD (hoops.py, uk_hoops.py)
+Daily opponent-adjusted margin for every Division I team, earlier games only. Half-life 60 days, prior worth 4 games (men) or 3.5 (women), whole conferences can shift together, no single surprise counts past 25 points, 35% of three-point luck removed.
+Starting value = last season's results + what this season's players did last season, wherever they played. Next-season miss fell from 4.30 to 3.74 points (men) and 5.81 to 4.64 (women) on 2022 and 2023.
+Who is out: share of rated strength lost, x1.3 men, x1.0 women. Biggest tenth of cases: miss 10.65 -> 10.47 men, 11.73 -> 11.41 women.
+Men only: school's own home edge x0.9, second night in a row -1.4, and 0.64 of how much higher sportsbooks have been on each team lately (half-life 5 games). That last piece came after the first judging: learned on 2019 to 2023 (0.643), gain on 2024 to 2027 0.04 points, range 0.025 to 0.056. For women it did not help.
+Did nothing, don't re-test: rest days, games in the last seven, last five games' form, a team that keeps beating its number.
+
+JUDGED ON 2023-24 TO DEC 29, 2026, never used for learning
+Women 19,034 games: 78.1% winners, average miss 9.6. Men 19,575: 73.1%, 9.0.
+Against closing lines: women 3,422 games, me 10.08, line 10.07, half and half 9.98. Men 10,259 games, me 9.20, line 9.06.
+Weight beside the closing line after day 45: women 0.52 (0.32 to 0.70), men 0.30. In use: women 0.5 all season, men 0.3 after day 45 and 0 before.
+Betting side when I differ from the closing spread: women 1-3 points 51% of 1,162, 3-5 54% of 534, 5+ 65% of 360, but this season only 45% of 287 in all. Men about 51%. Amount shown: $0.
+Totals: women's leans won 54.1% of 3,420 (since last season 52%), men's 50.6% of 5,670. Amount shown: $0.
+Kentucky this season, walking forward: 24 of 28 winners.
+SEC records called on Dec 31 of past seasons missed by 1.5 wins (women, 74 teams) and 2.1 (men, 102).
+Player points: average miss 4.24 women, 4.58 men (season average alone 4.29, 4.63).
+
+OTHER SPORTS, newest full season held out
+Football 71.8% of 1,617 (2025 and 2026), miss 15.8. Volleyball 76.4% of 5,028. Softball 74.0% of 3,451. Baseball 65.5% of 4,801. Gymnastics 80.4% of 214 two-team meets (first two meets of a season need a wider spread, 1.22 against 0.78). Soccer with ties: women 59.6%, men 53.7%. All well calibrated.
+
+DATA TRAPS
+ESPN's women's lines for 2023-24 have home and away swapped in about 20 neutral-site games: they made my number look better than the book. Drop a line when its mirror image is 8+ points closer to the rating.
+The play-by-play files use 2.5 as a filler spread, and hold no spreads for 2024 and 2025. ESPN's odds feed does.
+ESPN's football scoreboard returns only 25 games when limit is over about 500: use 300.
+A player missing from the SEC's list is not on the team any more or won't play. "Exempt" players can still play.
+The SEC report is public JSON: POST app.hdintelligence.com/api/get-publish-public with sport, organization SEC, conference SEC. No key.
+Rolling to a new season is automatic (hoops.advance), checked: 2026 rolled to 2027 gives the same numbers.

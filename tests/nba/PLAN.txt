@@ -1,0 +1,37 @@
+ADAPTIVE TRIAL, plan written before any result was seen. Dec 30, 2026.
+
+Control: the live engine (engine.zip 6e87e623...), rebuilt for every season since Oct 2012 from the same public files. It must reproduce tonight's live numbers and the accuracy already on record before it is used as the control.
+
+Build games: Oct 2012 to Jan 16, 2023. Choices (features, settings, how fast to learn) are made here only.
+  Inner check: fit on Oct 2012 to Jun 2019, look at Oct 2019 to Jan 16, 2023.
+Unseen games: Oct 2023 to Dec 29, 2026. Run once with everything frozen.
+  Honest limit: the win number has been checked on these seasons in earlier chats, so for wins they are not fresh. For player points, rebounds and assists they have not been used, except to check the minutes model.
+
+What is known at forecast time: every game through the night before, plus who is active and who starts tonight (the state of the evening sheet). Nothing from the game itself.
+
+Ideas, one at a time and then together (ChatGPT's table, plus a question-picking idea):
+  1 own pace      each player gets his own speed of forgetting, learned from which speed has predicted him best, pulled toward the league's
+  2 trend         rising and fading players: short against long record, experience
+  3 teammates     who is out: their shots, assists, rebounds and minutes, and who has inherited them before (with and without him, pulled toward the average)
+  4 trade         games since joining, old role against new
+  5 opponent      what this defense allows to his position and to his kinds of shots, pace
+  6 own misses    his own recent misses by the control, carried forward
+  7 spread        his own consistency: how wide his range should be
+  8 question      which unknown moves the forecast most (who is in or out), checked against what then happened
+
+Player score: average miss on points, for players projected for 18 minutes or more who played. Also rebounds and assists. For ranges: Brier over "X or more" lines around the projection.
+Team score: Brier on the winner, average miss on the margin.
+
+Pass rule: better on the unseen games with a 95% interval, redrawing whole game days, that stays on the good side of zero, and better on the inner check too. An idea that fails gets no weight. Failures are reported.
+
+The live engine is not changed. If the trial passes it runs beside it on its own page data, and the live record decides.
+
+ADDED 6:36 PM, before looking at any game since Oct 2023. Winning margins: the sheet's bell curve (14.0 wide) read too low on Oct 2013 to Jan 2023.
+Replacement, fixed now: the share of past games that landed in the range, among games the engine saw the same way. Weight = bell curve 2.5 points wide on the predicted margin, halved for every 3 seasons back, earlier seasons only.
+Test once on Oct 2023 to Dec 29, 2026: log loss over six outcomes (loses, 1-5, 6-10, 11-15, 16-20, 21+), and each range's said against was. Pass: 95% interval on the good side.
+
+ADDED 6:47 PM, from ChatGPT's second message, before any result on these two:
+  9 own reactions   each player's own response to home or road, second night in a row, the defense he faces, teammates out, a likely blowout, a changed role.
+                    Learned from his earlier misses after the average player's response is taken out, pulled toward the average.
+  10 likeness       a player's old games weighed by how much they look like tonight: same company, same role, similar defense, same kind of court.
+Same rules: chosen on the inner check, then one run on the games since Oct 2023, and in only if it passes both.

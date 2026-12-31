@@ -1,0 +1,22 @@
+WHAT CAN A LIVE GAME TEACH? Written 11:16 PM, before computing.
+At 11:11 PM I gave a live read of three games. Every read in it is a claim about what happens next, so each one gets tested on past games with only what was known at that moment.
+Moments: halftime, after three quarters, 6:40 left in the fourth. Learned on Oct 2012 to Apr 2023, judged on Oct 2023 to Dec 29, 2026. Baseline: the lead, the time left and my pregame margin. A read counts only if it beats the baseline on the newer games with the 95% range (nights redrawn) clear of zero.
+1 HOT THREES. "The Suns' lead isn't as safe as it looks because they're 17 of 33 on threes." Points above a normal rate on threes so far, home minus away.
+2 COLD OR HOT EVERYTHING ELSE. The same for twos and free throws.
+3 THE STAR'S PLUS-MINUS. "The Suns are 17 points worse with Booker on the floor." The score with him on, less the pace the pregame number expects.
+4 MOMENTUM. "They won that stretch 16-3"; "the Knicks have blown a 20-point lead". The last 4 minutes' run, and how far a team has fallen from its biggest lead.
+5 FOULS. "Jaylen Brown and VJ Edgecombe have four each." Top three players on 3+ fouls at half, 4+ after three, 5+ and 4+ at 6:40.
+6 SECOND CHANCES. "The Warriors lead 11-2 in second-chance points." Offensive rebounds and second-chance points so far. Turnovers too.
+7 COLD STARS. "Sengun has 5, I had him at 26." Players projected for 20 or more who have under a third of their pace at half: what do they score after half, against what I'd expect of any star?
+8 HOT ROLE PLAYERS. "Bridges has 33, I had him at 18." Players 8 or more over their pace at half or after three.
+9 PACE OF SCORING. How much the first half's points say about the second half's.
+
+ADDED 11:21 PM, before computing: 10. Where a miss on a player comes from (minutes, shots he took, shots falling), and which part, if any, says something about his next game beyond the engine's next number. Learned on Oct 2012 to Apr 2023, judged on the seasons since, whole nights redrawn. 11. The same for a team's margin: threes falling, turnovers, offensive rebounds, free throws, and which part carries into its next game beyond my next margin.
+
+ADDED Dec 31, 2:05 AM, before computing: 12. Do a lopsided score and a star's minutes so far change what he scores the rest of the way? Rest of his points on what is left of his projection, points over pace, and the size of the lead (0 to 9, 10 to 14, 15 to 19, 20+), players projected for 8 or more. Learned on Oct 2012 to Apr 2023, judged on the seasons since. If the miss gets smaller with a range above zero, it goes into the live read.
+
+ADDED Dec 31, 2:30 AM, before computing: 13. My totals were never tested against a sportsbook's. Test: 4,184 games since Oct 2023, my total with lineups known (its best case) against DraftKings' last total before tip. Average miss, how often the side I lean to wins when I am 3, 5 and 8 or more points away (52.4% needed at -110), and the share of the gap that comes true, whole nights redrawn. If it isn't better, the sheet stops showing my total next to the sportsbook's as if it were a lean.
+
+ADDED Dec 31, 2:36 AM, before computing: 14. Parlays of my picks. Test on nights since Oct 2023 with six or more games: how often six of my picks in a row all win against what my own chances multiply to, and what $10 on that parlay returns at DraftKings' closing moneylines, against $10 split over the same six picks. Six games drawn at random from each night, 200 draws a night, whole nights redrawn.
+
+ADDED Dec 31, 3:30 AM, before computing: 15. An over or under call from my own numbers. My total is a four-weight formula nobody ever tuned. Build a better one from every game since Oct 2012 (pace, shooting with luck taken out, defense, all adjusted for opponents and faded with time; who is playing; rest, travel, altitude, tip time; how lopsided the game should be), learned on Oct 2012 to Apr 2023, judged once on the games since Oct 2023 beside DraftKings' closing total. The bar for ever showing a stake above zero: its lean wins more than 52.4% with the whole 95% range above it, at a size picked on 2023-24 and 2024-25 and checked on 2025-26 and 2026-27.
