@@ -1,5 +1,6 @@
-"""Refreshes the forecasts and builds the public page. GitHub runs this twice a day (.github/workflows/daily.yml).
+"""Refreshes the forecasts and builds the public page. GitHub looks every half hour, 10:17 AM to 10:47 PM Eastern (.github/workflows/daily.yml).
 
+python3 site/update.py due      is a refresh worth it now? Prints go=yes or go=no and changes nothing
 python3 site/update.py          read the news, score, lock, forecast, then build the page into _site
 python3 site/update.py build    only rebuild the page from what's already saved
 
@@ -71,13 +72,35 @@ def kentucky():
     for path, file in re.findall(r'^SAVE UK(?: ONCE)?: (\S+) (.+?\.json)', said, re.M): save(path, file)
 
 
+def due(now):
+    """Why the page needs a refresh now, or None. GitHub can start late or skip a look, so every game gets two of them in its last 50 minutes."""
+    day = f'{now:%Y-%m-%d}'; sheet, uk = ((read(REPLACE[k]).get(day) or {}).get('data') for k in ('sheets', 'uk')); at = lambda v: dt.datetime.fromisoformat(v.replace('Z', '+00:00')).astimezone(ET); ago = lambda t: (now-t).total_seconds()/60
+    if not uk or (not sheet and day < LAST_NIGHT): return "today's numbers aren't in yet"
+    made = min(at(d) for d in (uk['made'], (sheet or {}).get('made_at')) if d); games = (sheet or {}).get('games', []); others = [q for part in ('hoops', 'other') for team in (uk.get(part) or {}).values() for q in team.get('games', []) if q.get('tip')]
+    if ago(made) < 10: return None
+    if any(0 < -ago(at(g['tip'])) <= 50 for g in games+others): return 'a game starts within 50 minutes'
+    if now.hour*60+now.minute >= 17*60+40 and made.hour < 17: return 'the evening refresh is due'
+    if ago(made) >= 100 and any(g.get('not_reported') and at(g['tip']) > now for g in games): return "a team hadn't filed its injury report"
+
+
+def so_far():
+    """The live record with both sides on the same games: the winner the model locked that morning, and the favorite at DraftKings' last price before tip-off."""
+    done = [d['data'] for d in read('record/results').values() if d['data'].get('status') == 'final']; R = [r for r in done if r.get('close_right') is not None]; bets = [r for r in done if r.get('test_bet_result') in ('won', 'lost')]; avg = lambda k: round(sum(r[k] for r in R)/len(R), 4)
+    if R: return dict(games=len(R), no_price=len(done)-len(R), mine=sum(r['my_right'] for r in R), book=sum(r['close_right'] for r in R), split=sum(r['my_right'] != r['close_right'] for r in R), split_mine=sum(r['my_right'] > r['close_right'] for r in R), brier_mine=avg('brier_mine'), brier_book=avg('brier_book_at_close'), bets_won=sum(r['test_bet_result'] == 'won' for r in bets), bets_lost=sum(r['test_bet_result'] == 'lost' for r in bets), bets_profit=round(sum(r.get('test_bet_profit') or 0 for r in bets)))
+
+
 def build():
     os.makedirs(OUT, exist_ok=True); last = lambda name, n: [d['data'] for _, d in sorted(read(name).items())[-n:]]
     data = dict(sheets=last(REPLACE['sheets'], 10), trial=last(REPLACE['trial'], 10), trial_results=last(ONCE['trial_results'], 400), uk=last(REPLACE['uk'], 1), live_results=[])
+    for s in data['sheets']: s['record'] = so_far()   # the sheet's own count set 15 of the model's games beside 9 of DraftKings'
     json.dump(data, open(OUT+'/data.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); shutil.copyfile('site/page.html', OUT+'/index.html'); print('page built:', {k: len(v) for k, v in data.items()}, os.path.getsize(OUT+'/data.json')//1024, 'KB')
 
 
 if __name__ == '__main__':
+    if sys.argv[1:] == ['due']:
+        try: why = due(dt.datetime.now(ET))
+        except Exception as e: why = f"couldn't tell ({e!r}), so refresh to be safe"
+        print('refresh now: '+why if why else 'nothing to refresh yet', file=sys.stderr); print('go='+('yes' if why else 'no')); sys.exit()
     if sys.argv[1:] != ['build']:
         now = dt.datetime.now(ET)
         for name, job in (('NBA', lambda: nba(now) if f'{now:%Y-%m-%d}' <= LAST_NIGHT else None), ('Kentucky', kentucky)):
