@@ -2,6 +2,8 @@
 
 A daily test of whether a home-built basketball model can keep up with the sportsbooks. Every morning at 10:00 Eastern it locks a forecast for every NBA game beside DraftKings' line at that minute. The next morning it scores all of them, misses included. The bets in this test are pretend. None of this is betting advice.
 
+**See it live: https://jermaineh1024.github.io/nba-forecast/**
+
 ## How it's doing
 
 After the first 15 scored games (December 29 and 30, 2026):
@@ -21,7 +23,8 @@ DraftKings is ahead. On 2,942 past games with a closing line, the model picked 6
 | `reader/` | Reads the league's injury report, the confirmed lineups and DraftKings' prices. |
 | `sheet/` | Builds the daily sheet, plus a second player model on trial beside the main one. |
 | `kentucky/` | The same idea for every Kentucky Wildcats team. |
-| `pages/` | The daily sheet's web page. It needs its own database, so opened by itself it has no numbers in it. |
+| `site/` | The public page, and the program that refreshes it twice a day. |
+| `pages/` | The first version of the daily sheet's page. It needs its own database, so opened by itself it has no numbers in it. |
 | `record/` | Every locked forecast, lineup update and result so far, one per line. |
 | `sheet-data/` | The daily sheets, trial forecasts and Kentucky calls saved so far. |
 | `tests/` | What was tried, what worked and what failed. Start with `tests/nba/RESULTS.txt`. The test scripts are in `scripts.zip`. |
@@ -62,4 +65,8 @@ It should say the originals are untouched and the fingerprints match.
 - Prices: DraftKings' lines as ESPN shows them
 - Kentucky: ESPN, the school's schedule pages and the SEC's availability report
 
-The files in `record/` and `sheet-data/` are a copy from the morning of December 31, 2026. This project isn't connected to the NBA, the University of Kentucky, ESPN or any sportsbook.
+## How it stays current
+
+GitHub runs `site/update.py` every morning and evening (`.github/workflows/daily.yml`). It scores last night, locks today's forecasts, builds the day's sheet and publishes the page. Everything in `record/` through December 31, 2026 was copied from the original record. From January 1, 2027 this repo locks its own forecasts.
+
+This project isn't connected to the NBA, the University of Kentucky, ESPN or any sportsbook.
