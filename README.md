@@ -23,7 +23,7 @@ DraftKings is ahead. On 2,942 past games with a closing line, the model picked 6
 | `reader/` | Reads the league's injury report, the confirmed lineups and DraftKings' prices. |
 | `sheet/` | Builds the daily sheet, plus a second player model on trial beside the main one. |
 | `kentucky/` | The same idea for every Kentucky Wildcats team. |
-| `site/` | The public page, and the program that refreshes it twice a day. |
+| `site/` | The public page, and the program that refreshes it before every game. |
 | `pages/` | The first version of the daily sheet's page. It needs its own database, so opened by itself it has no numbers in it. |
 | `record/` | Every locked forecast, lineup update and result so far, one per line. |
 | `sheet-data/` | The daily sheets, trial forecasts and Kentucky calls saved so far. |
@@ -67,6 +67,6 @@ It should say the originals are untouched and the fingerprints match.
 
 ## How it stays current
 
-GitHub runs `site/update.py` every morning and evening (`.github/workflows/daily.yml`). It scores last night, locks today's forecasts, builds the day's sheet and publishes the page. Everything in `record/` through December 31, 2026 was copied from the original record. From January 1, 2027 this repo locks its own forecasts.
+GitHub looks every half hour from 10:17 AM to 10:47 PM Eastern (`.github/workflows/daily.yml`) and runs `site/update.py` when there's a reason to: in the morning, in the evening, twice in the last 50 minutes before each game, and when a team that hadn't filed its injury report may have since. A run scores last night, locks today's forecasts, rebuilds the day's sheet from the newest injury report and prices, and publishes the page. GitHub sometimes starts a run late or skips one, so the page always says when it was last updated. Everything in `record/` through December 31, 2026 was copied from the original record. From January 1, 2027 this repo locks its own forecasts.
 
 This project isn't connected to the NBA, the University of Kentucky, ESPN or any sportsbook.
