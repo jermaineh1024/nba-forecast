@@ -1,31 +1,49 @@
 name: Update the webpage
 
+# GitHub looks every half hour. Most looks end in a few seconds. The page refreshes in the morning, in the evening,
+# twice in the last 50 minutes before every game, and when a team that hadn't filed its injury report may have since.
 on:
   schedule:
-    - cron: '17 10 * * *'
-      timezone: 'America/New_York'
-    - cron: '47 17 * * *'
+    - cron: '17,47 10-22 * * *'
       timezone: 'America/New_York'
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: webpage
   cancel-in-progress: false
 
 jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.look.outputs.go }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - id: look
+        run: python3 site/update.py due >> "$GITHUB_OUTPUT"
+
   update:
+    needs: look
+    if: needs.look.outputs.go == 'yes' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
@@ -36,7 +54,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add record sheet-data
-          git diff --cached --quiet || (git commit -m "Forecasts for $(TZ=America/New_York date '+%B %-d, %-I:%M %p')" && git push)
+          git diff --cached --quiet || (git commit -m "Forecasts for $(TZ=America/New_York date '+%B %-d, %-I:%M %p')" && git pull --rebase && git push)
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
