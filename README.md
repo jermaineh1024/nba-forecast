@@ -15,6 +15,8 @@ After the first 15 scored games (December 29 and 30, 2026):
 
 DraftKings is ahead. On 2,942 past games with a closing line, the model picked 69.4% of winners once lineups were known, and the closing line picked 69.5%. No betting edge has been shown.
 
+The big number on the page averages the two. Over 15,046 games since October 2013, that came closer to what happened than either one alone. It doesn't find more winners. The locked morning forecasts in `record/` are still the model by itself.
+
 ## What's here
 
 | Folder | What it is |
@@ -67,6 +69,6 @@ It should say the originals are untouched and the fingerprints match.
 
 ## How it stays current
 
-GitHub looks every half hour from 10:17 AM to 10:47 PM Eastern (`.github/workflows/daily.yml`) and runs `site/update.py` when there's a reason to: in the morning, in the evening, twice in the last 50 minutes before each game, and when a team that hadn't filed its injury report may have since. A run scores last night, locks today's forecasts, rebuilds the day's sheet from the newest injury report and prices, and publishes the page. GitHub sometimes starts a run late or skips one, so the page always says when it was last updated. Everything in `record/` through December 31, 2026 was copied from the original record. From January 1, 2027 this repo locks its own forecasts.
+GitHub drops most of its timed runs when it's busy, so `.github/workflows/daily.yml` asks every five minutes from 10 AM to 11 PM Eastern, and most asks end in seconds. The first one that gets through stays on: it runs `site/update.py` in the last 50 and the last 20 minutes before every game, then starts the next run itself. The page also refreshes in the morning, in the evening, and when a team that hadn't filed its injury report may have since. A run scores last night, locks today's forecasts, rebuilds the day's sheet from the newest injury report and prices, and publishes the page. The page always says when it was last updated. Everything in `record/` through December 31, 2026 was copied from the original record. From January 1, 2027 this repo locks its own forecasts.
 
 This project isn't connected to the NBA, the University of Kentucky, ESPN or any sportsbook.
