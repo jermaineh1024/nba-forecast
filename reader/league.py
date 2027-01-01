@@ -9,7 +9,7 @@ read, and the fingerprint of the file.
 Exit 0: all read. 3: no injury report (nothing written for injuries). 4: injuries read, no lines. 5: the lineup file could not be read. 6: read, but not every game asked for is confirmed yet.
 Reads only, and makes no forecast."""
 import sys, os, re, json, argparse, hashlib, subprocess, datetime as dt
-REPORTS = 'https://ak-static.cms.nba.com/referee/injury/Injury-Report_{}.pdf'; ODDS = 'https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/{0}/competitions/{0}/odds?limit=50'; LINEUPS = 'https://stats.nba.com/js/data/leaders/00_daily_lineups_{}.json'
+REPORTS = 'https://ak-static.cms.nba.com/referee/injury/Injury-Report_{}.pdf'; ODDS = 'https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/{0}/competitions/{0}/odds?limit=50'; ODDS2 = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={0}'; LINEUPS = 'https://stats.nba.com/js/data/leaders/00_daily_lineups_{}.json'
 WORDS = ('Out', 'Doubtful', 'Questionable', 'Probable', 'Available'); DATE, TIME, GAME = re.compile(r'^\d\d/\d\d/\d{4}$'), re.compile(r'^\d\d:\d\d \(ET\)$'), re.compile(r'^([A-Z]{2,3})@([A-Z]{2,3})$'); GLUED = re.compile(r'^(.*,.*\S)\s('+'|'.join(WORDS)+')$'); HEAD = re.compile(r'Injury\s+Report:\s*(\d\d/\d\d/\d\d)\s+(\d\d:\d\d)\s+([AP]M)')
 
 
@@ -80,24 +80,37 @@ def report(work, B, R, stamp=None):
     print('NO INJURY REPORT could be read from the league'); return False
 
 
+def prices(gid):
+    """DraftKings' prices for one game, as ESPN keeps them, and the bytes they came from. ESPN has them at two addresses, and GitHub's machines can't always read the first.
+    Returns (prices, bytes, address). prices is None when neither has any, and address is then None if neither could be read."""
+    dk = lambda l: next((v for v in l or [] if v.get('provider', {}).get('name') == 'DraftKings'), None); got = None
+    for url, key in ((ODDS, 'items'), (ODDS2, 'pickcenter')):
+        raw = fetch(url.format(gid))
+        try: q = dk(json.loads(raw).get(key)) if raw else None
+        except (ValueError, AttributeError): continue
+        if raw: got = url
+        if q is None: continue
+        if key == 'items': return q, raw, url
+        w = lambda v, f='+g': None if v is None else dict(american=format(v, f)); s = q.get('spread'); side = lambda o, sp: dict(current=dict(pointSpread=w(sp), spread=w((o or {}).get('spreadOdds')), moneyLine=w((o or {}).get('moneyLine'))))   # put in the first address's shape
+        return dict(homeTeamOdds=side(q.get('homeTeamOdds'), s), awayTeamOdds=side(q.get('awayTeamOdds'), None if s is None else -s), current=dict(total=w(q.get('overUnder'), 'g'), over=w(q.get('overOdds')), under=w(q.get('underOdds')))), raw, url
+    return None, b'', got
+
+
 def lines(work, B, R):
-    now = R.now(); out = [f'read at {R.clock(now)} ET']; trail = {}; am = lambda o, k: (((o or {}).get('current') or {}).get(k) or {}).get('american'); n = 0
+    now = R.now(); out = [f'read at {R.clock(now)} ET']; trail = {}; am = lambda o, k: (((o or {}).get('current') or {}).get(k) or {}).get('american'); n = backup = 0
     for r in B['games'].itertuples():
         if R.tip_of(r) <= now: continue
-        raw = fetch(ODDS.format(r.game_id)) or b'{}'; got_at = R.now()
-        try: d = json.loads(raw)
-        except ValueError: d = {}
-        q = next((v for v in d.get('items', []) if v.get('provider', {}).get('name') == 'DraftKings'), None)
-        if q is None: print('no DraftKings line yet:', R.NICK[r.away], 'at', R.NICK[r.home]); continue
+        q, raw, url = prices(r.game_id); got_at = R.now()
+        if q is None: print('no DraftKings line yet:' if url else 'DraftKings prices could not be read:', R.NICK[r.away], 'at', R.NICK[r.home]); continue
         a, h, t = q.get('awayTeamOdds'), q.get('homeTeamOdds'), q; z = [(R.TEAMS[r.away][2], a, 'over'), (R.TEAMS[r.home][2], h, 'under')]; k = len(out)
         for name, o, side in z:
             if am(o, 'pointSpread') and am(o, 'spread'): out.append(f"{name}, Spread, {am(o, 'pointSpread')}, {am(o, 'spread')}")
             if am(t, 'total') and am(t, side): out.append(f"Total, {side}, {am(t, 'total')}, {am(t, side)}")
             if am(o, 'moneyLine'): out.append(f"{name}, Moneyline, {am(o, 'moneyLine')}")
-        n += len(out) > k; trail[f'{R.AB[r.away]}-{R.AB[r.home]}'] = dict(read_utc=R.utc(got_at), sha256=hashlib.sha256(raw).hexdigest(), spread_home=am(h, 'pointSpread'), price_home=am(h, 'spread'), price_away=am(a, 'spread'), win_home=am(h, 'moneyLine'), win_away=am(a, 'moneyLine'), total=am(t, 'total'))
+        n += len(out) > k; backup += url == ODDS2; trail[f'{R.AB[r.away]}-{R.AB[r.home]}'] = dict(read_utc=R.utc(got_at), sha256=hashlib.sha256(raw).hexdigest(), spread_home=am(h, 'pointSpread'), price_home=am(h, 'spread'), price_away=am(a, 'spread'), win_home=am(h, 'moneyLine'), win_away=am(a, 'moneyLine'), total=am(t, 'total'))
     if not n: print('NO LINES could be read'); return False
     log(work, what='DraftKings prices, as ESPN keeps them', url=ODDS.format('GAME'), published='ESPN gives no time for these', read_utc=R.utc(now), games=trail)
-    open(os.path.join(work, 'lines.txt'), 'w', encoding='utf-8').write('\n'.join(out)+'\n'); print(f'LINES: DraftKings, {n} games, {out[0]}'); return True
+    open(os.path.join(work, 'lines.txt'), 'w', encoding='utf-8').write('\n'.join(out)+'\n'); print(f'LINES: DraftKings, {n} games, {out[0]}'+(f', {backup} from the second address' if backup else '')); return True
 
 
 def ruled_out(work, B, R):
