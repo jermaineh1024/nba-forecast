@@ -1,6 +1,7 @@
-"""Refreshes the forecasts and builds the public page. GitHub looks every half hour, 10:17 AM to 10:47 PM Eastern (.github/workflows/daily.yml).
+"""Refreshes the forecasts and builds the public page. GitHub runs it from 10 AM to 11 PM Eastern (.github/workflows/daily.yml).
 
 python3 site/update.py due      is a refresh worth it now? Prints go=yes or go=no and changes nothing
+python3 site/update.py next     how long to stay on for the next refresh. Prints wait=SECONDS, or wait= when nothing is close. Changes nothing
 python3 site/update.py          read the news, score, lock, forecast, then build the page into _site
 python3 site/update.py build    only rebuild the page from what's already saved
 
@@ -11,6 +12,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 WORK, OUT, ET, LAST_NIGHT = 'work', '_site', ZoneInfo('America/New_York'), '2027-04-12'   # the regular season is scored for the last time that morning
+LOOKS, LONGEST = ((50, 40), (20, 12)), 120   # every start gets a refresh in its last 50 minutes (aim for 40) and another in its last 20 (aim for 12); a run stays on at most 120 minutes for the next one
 REPLACE = {'sheets': 'sheet-data/sheets', 'trial': 'sheet-data/trial', 'uk': 'sheet-data/kentucky'}   # the newest one of the day counts
 ONCE = {'trial_results': 'sheet-data/trial_results', 'uk_said': 'sheet-data/kentucky_calls'}          # written once, like everything in record/
 RECORD = ('games', 'players', 'days', 'updates', 'update_players', 'results', 'result_players', 'weeks')
@@ -72,21 +74,39 @@ def kentucky():
     for path, file in re.findall(r'^SAVE UK(?: ONCE)?: (\S+) (.+?\.json)', said, re.M): save(path, file)
 
 
+def today(now):
+    """Today's saved sheet and Kentucky numbers, when the older of the two was made, and every start time in them."""
+    day = f'{now:%Y-%m-%d}'; sheet, uk = ((read(REPLACE[k]).get(day) or {}).get('data') for k in ('sheets', 'uk')); at = lambda v: dt.datetime.fromisoformat(v.replace('Z', '+00:00')).astimezone(ET)
+    if not uk or (not sheet and day < LAST_NIGHT): return None
+    games = (sheet or {}).get('games', []); others = [q for part in ('hoops', 'other') for team in (uk.get(part) or {}).values() for q in team.get('games', []) if q.get('tip')]
+    return min(at(d) for d in (uk['made'], (sheet or {}).get('made_at')) if d), [at(g['tip']) for g in games+others], [at(g['tip']) for g in games if g.get('not_reported')]
+
+
 def due(now):
-    """Why the page needs a refresh now, or None. GitHub can start late or skip a look, so every game gets two of them in its last 50 minutes."""
-    day = f'{now:%Y-%m-%d}'; sheet, uk = ((read(REPLACE[k]).get(day) or {}).get('data') for k in ('sheets', 'uk')); at = lambda v: dt.datetime.fromisoformat(v.replace('Z', '+00:00')).astimezone(ET); ago = lambda t: (now-t).total_seconds()/60
-    if not uk or (not sheet and day < LAST_NIGHT): return "today's numbers aren't in yet"
-    made = min(at(d) for d in (uk['made'], (sheet or {}).get('made_at')) if d); games = (sheet or {}).get('games', []); others = [q for part in ('hoops', 'other') for team in (uk.get(part) or {}).values() for q in team.get('games', []) if q.get('tip')]
+    """Why the page needs a refresh now, or None."""
+    got = today(now); ago = lambda t: (now-t).total_seconds()/60
+    if not got: return "today's numbers aren't in yet"
+    made, tips, quiet = got
     if ago(made) < 10: return None
-    if any(0 < -ago(at(g['tip'])) <= 50 for g in games+others): return 'a game starts within 50 minutes'
+    if any(now < t and -ago(t) <= last and ago(made) > ago(t)+last for t in tips for last, _ in LOOKS): return 'a game starts soon'
     if now.hour*60+now.minute >= 17*60+40 and made.hour < 17: return 'the evening refresh is due'
-    if ago(made) >= 100 and any(g.get('not_reported') and at(g['tip']) > now for g in games): return "a team hadn't filed its injury report"
+    if ago(made) >= 100 and any(t > now for t in quiet): return "a team hadn't filed its injury report"
+
+
+def upcoming(now):
+    """Seconds until the next refresh worth staying on for, or None. GitHub drops most of its own timers, so a run that does start carries the page through to the last game."""
+    got = today(now)
+    if not got: return None
+    made, tips, _ = got; mins = lambda m: dt.timedelta(minutes=m); soonest = max(now+mins(5), made+mins(10))
+    times = [max(t-mins(aim), soonest) for t in tips for last, aim in LOOKS if made < t-mins(last) and soonest <= t-mins(4)]; wait = min(times, default=now+mins(LONGEST+1))-now
+    return None if wait > mins(LONGEST) else int(wait.total_seconds())
 
 
 def so_far():
-    """The live record with both sides on the same games: the winner the model locked that morning, and the favorite at DraftKings' last price before tip-off."""
+    """The live record with both sides on the same games: the winner the model locked that morning, and the favorite at DraftKings' last price before tip-off. avg counts the page's big number, the model and DraftKings averaged at the last refresh before each game."""
     done = [d['data'] for d in read('record/results').values() if d['data'].get('status') == 'final']; R = [r for r in done if r.get('close_right') is not None]; bets = [r for r in done if r.get('test_bet_result') in ('won', 'lost')]; avg = lambda k: round(sum(r[k] for r in R)/len(R), 4)
-    if R: return dict(games=len(R), no_price=len(done)-len(R), mine=sum(r['my_right'] for r in R), book=sum(r['close_right'] for r in R), split=sum(r['my_right'] != r['close_right'] for r in R), split_mine=sum(r['my_right'] > r['close_right'] for r in R), brier_mine=avg('brier_mine'), brier_book=avg('brier_book_at_close'), bets_won=sum(r['test_bet_result'] == 'won' for r in bets), bets_lost=sum(r['test_bet_result'] == 'lost' for r in bets), bets_profit=round(sum(r.get('test_bet_profit') or 0 for r in bets)))
+    shown = {d['data']['date']+g['away']+g['home']: (g['pick'], g['chance']+g['dk']['chance'] > 100) for d in read(REPLACE['sheets']).values() for g in d['data']['games'] if (g.get('dk') or {}).get('chance') is not None}; A = [(shown[k], r['winner']) for r in done if (k := r['date']+r['away']+r['home']) in shown]
+    if R: return dict(avg=sum((w == pick) == ours for (pick, ours), w in A), avg_of=len(A), games=len(R), no_price=len(done)-len(R), mine=sum(r['my_right'] for r in R), book=sum(r['close_right'] for r in R), split=sum(r['my_right'] != r['close_right'] for r in R), split_mine=sum(r['my_right'] > r['close_right'] for r in R), brier_mine=avg('brier_mine'), brier_book=avg('brier_book_at_close'), bets_won=sum(r['test_bet_result'] == 'won' for r in bets), bets_lost=sum(r['test_bet_result'] == 'lost' for r in bets), bets_profit=round(sum(r.get('test_bet_profit') or 0 for r in bets)))
 
 
 def build():
@@ -101,6 +121,8 @@ if __name__ == '__main__':
         try: why = due(dt.datetime.now(ET))
         except Exception as e: why = f"couldn't tell ({e!r}), so refresh to be safe"
         print('refresh now: '+why if why else 'nothing to refresh yet', file=sys.stderr); print('go='+('yes' if why else 'no')); sys.exit()
+    if sys.argv[1:] == ['next']:
+        s = upcoming(dt.datetime.now(ET)); print(f'staying on {s//60} minutes for the next refresh' if s else 'nothing close enough to stay on for', file=sys.stderr); print(f'wait={s or ""}'); sys.exit()
     if sys.argv[1:] != ['build']:
         now = dt.datetime.now(ET)
         for name, job in (('NBA', lambda: nba(now) if f'{now:%Y-%m-%d}' <= LAST_NIGHT else None), ('Kentucky', kentucky)):
