@@ -1,19 +1,20 @@
 name: Update the webpage
 
-# GitHub looks every half hour. Most looks end in a few seconds. The page refreshes in the morning, in the evening,
-# twice in the last 50 minutes before every game, and when a team that hadn't filed its injury report may have since.
+# GitHub drops most of its timed runs when it's busy, so this asks every five minutes and most asks end in seconds.
+# The first one that gets through stays on: it refreshes the page 40 and 12 minutes before every game, then starts the next run itself.
 on:
   schedule:
-    - cron: '17,47 10-22 * * *'
+    - cron: '3-58/5 10-22 * * *'
       timezone: 'America/New_York'
   workflow_dispatch:
+    inputs:
+      auto:
+        description: Leave this off. The page turns it on when it starts its own next run.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
-
-concurrency:
-  group: webpage
-  cancel-in-progress: false
 
 jobs:
   look:
@@ -30,9 +31,12 @@ jobs:
 
   update:
     needs: look
-    if: needs.look.outputs.go == 'yes' || github.event_name == 'workflow_dispatch'
+    if: needs.look.outputs.go == 'yes' || (github.event_name == 'workflow_dispatch' && !inputs.auto)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    concurrency:
+      group: webpage
+      cancel-in-progress: false
     permissions:
       contents: write
       pages: write
@@ -60,3 +64,28 @@ jobs:
           path: _site
       - id: deploy
         uses: actions/deploy-pages@v5
+
+  # One of these waits at a time. A newer run takes over from an older one.
+  stay-on:
+    needs: [look, update]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    concurrency:
+      group: stay-on
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - id: next
+        run: python3 site/update.py next >> "$GITHUB_OUTPUT"
+      - if: steps.next.outputs.wait != ''
+        run: sleep "$WAIT" && gh workflow run daily.yml --ref main -f auto=true
+        env:
+          WAIT: ${{ steps.next.outputs.wait }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
