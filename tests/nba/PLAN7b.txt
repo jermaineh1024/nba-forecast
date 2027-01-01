@@ -1,0 +1,14 @@
+ADDED TO PLAN7. Written Jan 1, 2027, 2:41 AM ET, before any result on CHOOSE or JUDGE for the second team model, and before any result at all for I and K.
+Seen when this was written: PLAN7 step 1 on LEARN only (best setting 45-day half-life, half of last season carried in as worth 10 games, surprise capped at 30, a quarter of three-point luck removed; squared miss 153.4 against 156.5 for the old rating), and Dec 31, 2026: nine games, engine 8 right.
+
+WHY: the owner asked to look up the results and use them to make the predictions more accurate. Dec 31 itself is never used to set anything.
+
+I RE-LEARNING FROM NEWER RESULTS. The engine's weights were learned on older seasons. Does learning them again from every finished game help?
+  I1 before each season from 2023-24 on, refit the engine's own parts (home edge, players, old team rating, altitude, out of race, the small ideas together) on every earlier season, against the same fit frozen at Apr 2023, and against the live engine.
+  I2 the same with newer seasons counting more: half-life 2, 4 or 8 seasons, or all equal. Picked on CHOOSE by walking forward one season at a time, then judged once.
+  I3 the same, refit at the start of every month inside the season.
+  Pass rule as in B.
+J THE CURVE ALONE: refit only the curve from margin to chance on every earlier season. Same pass rule.
+K TOUCHDOWNS (NFL): on 2024 to 2026 the model called top running backs too low (said 54%, scored 63%). Walk forward: refit the curve on the last 1, 2, 3 or all earlier seasons, backs apart from receivers and tight ends. Number of seasons picked on 2018 to 2023, judged on 2024 to 2026 through week 17. Pass: better Brier on those three seasons with a 95% interval, whole games redrawn, on the good side of zero.
+
+ONE SETTING EACH. Whatever wins on LEARN and CHOOSE goes to JUDGE, and only that. Everything judged gets reported, pass or fail. Because several ideas are judged on the same games, a change is offered to the owner only if it passes at 95% and is also better in at least three of the four judged seasons (2023-24, 2024-25, 2025-26, and 2026-27 through Dec 30).
