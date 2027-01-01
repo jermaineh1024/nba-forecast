@@ -1,0 +1,7 @@
+ADDED TO PLAN7. Written Jan 1, 2027, 3:03 AM ET, before any result for L.
+What prompted it: tracing one miss (Knicks at Suns, Dec 31). With the same players ruled out, the injury report step moved the engine's margin 0.7 points and the confirmed-lineup step moved it 3.5.
+L DOES THE REPORT STEP MOVE TOO LITTLE? The report step adds 0.34 x (value ruled out now, less what the last game implied). The lineup step also re-deals the minutes of everyone who is out to the players who are in and re-rates both teams from that.
+  L1 Cheap check on every past game: both steps fed the same facts, who really was out. If the lineup step isn't better here the idea is dead.
+  L2 The fix: give the report step the lineup step's own formula and weights, each player counted by the chance he plays given his tag (out 2%, doubtful, questionable, probable, not listed, as already in the engine; teams that haven't filed keep what the last game implied). No new number is fitted.
+  L3 Judge L2 on the real reports of past games, read at 10 AM and 30 minutes before tip, against the step in use now. Same games, whole days redrawn.
+  Pass: better Brier with a 95% interval on the good side of zero at 30 minutes before tip, and not worse at 10 AM.
