@@ -81,7 +81,7 @@ def report(work, B, R, stamp=None):
 
 
 def prices(gid):
-    """DraftKings' prices for one game, as ESPN keeps them, and the bytes they came from. ESPN has them at two addresses, and GitHub's machines can't always read the first.
+    """DraftKings' prices for one game, as ESPN keeps them, and the bytes they came from. ESPN has them at two addresses. The second is a backup. Both can be empty for a while: on Jan 1, 2027 they were from about 3:46 to 3:58 AM.
     Returns (prices, bytes, address). prices is None when neither has any, and address is then None if neither could be read."""
     dk = lambda l: next((v for v in l or [] if v.get('provider', {}).get('name') == 'DraftKings'), None); got = None
     for url, key in ((ODDS, 'items'), (ODDS2, 'pickcenter')):
