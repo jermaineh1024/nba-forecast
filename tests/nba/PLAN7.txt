@@ -1,0 +1,30 @@
+A SECOND, INDEPENDENT TEAM MODEL. Plan written Dec 31, 2026, 11:26 AM ET, before any of the results below were computed.
+Source of the ideas: ChatGPT's comparison of numberFire with this engine (home teams, Houston, team strength, injuries).
+Already seen when this was written: December 2026 only (181 games: home teams won 90; the engine's average home chance 54.6%, the closing line's 53.8%; adding 3.63 points to every home chance moved December accuracy 68.5 -> 65.2 with lineups known and 65.2 -> 66.3 at 10 AM), and that Houston's December numbers sat close to the closing line.
+
+SEASONS
+ LEARN   Oct 2013 to Apr 2019 (settings and weights)
+ CHOOSE  Oct 2019 to Apr 2023 (keep or drop each piece; refit the weights on LEARN + CHOOSE once the pieces are fixed)
+ JUDGE   Oct 2023 to Dec 30, 2026, run once. Honest limit: earlier chats have already judged other ideas for winners on these seasons.
+ Games where both teams have played 5 or more this season. Everything is built from earlier games only.
+
+THE SECOND MODEL ("team model"). It never sees a player's rating, minutes or points.
+ 1 Opponent-adjusted points scored and allowed per 100 possessions for each team, solved together every day (ridge), recent games counting more.
+   Tried on LEARN: half-life 30, 45, 60, 90, 150 days; last season carried in as a starting value at 0 to 1 of its size, worth 0 to 20 games; one game's surprise capped at 15, 20, 25, 30 or not at all; 0, 25 or 50% of three-point luck taken out (threes made against threes tried at the league rate).
+ 2 Home court: league-wide and drifting, then a home court of each team's own (shrunk; how hard to shrink is tried on LEARN).
+ 3 With and without the star: the team's results without its best one or two players set against its results with them, used only when he is out tonight. This is the one place it learns who is playing.
+ Rest: second night in a row and games in the last seven days, for both teams.
+ Win chance from the margin by a logistic curve fitted on past seasons.
+
+QUESTIONS
+ A Alone: the team model against the engine's old team rating and against the full engine, 10 AM information (engine "raw", nothing known about tonight's injuries) and lineups known (engine "mine").
+ B Together: margin = a x engine + b x team model, and the team model in place of the old team rating that is already inside the engine (weight 0.30). Pass: better Brier on JUDGE with a 95% interval, whole days redrawn, that stays on the good side of zero, and better on CHOOSE too.
+ C Disagreement: does the engine deserve less confidence when the two disagree? Chance = curve(margin x (1 - c x |engine - team model| )). c learned on LEARN + CHOOSE. Same pass rule, against B or the engine alone, whichever is better. Also shown: accuracy by size of disagreement, and who is right when they pick different winners.
+ D Home court: a flat change to the engine's home edge, learned on LEARN + CHOOSE, judged on JUDGE, all games and not one month. And each team's own home court added to the engine.
+ E Houston: does missing on a team predict the next miss? The engine's average miss on each team over its last 5, 10, 20 games against its next miss. Checked on fake seasons where a real bias is planted, so a miss by the test itself would show.
+ F Player points: scaled to the team score (as now) against not scaled at all. Average miss, all players projected for 18 or more minutes who played. If unscaled is closer, ChatGPT is right on that point.
+ G numberFire: its published chance for every December game I can read, against the engine at 10 AM and with lineups known, and DraftKings' opening and closing lines. Same games. Brier, winners, and average home chance against how often home teams won.
+ H The market: the best version against the closing line, and the weight it deserves beside it.
+
+CHECK ON THE CODE: plant a team effect in fake seasons and see that the team model finds it; shuffle results and see that it finds nothing; cut one season at a date and see that no earlier number changes.
+An idea that fails gets no weight. Failures are reported. The live engine is not changed by this test.
