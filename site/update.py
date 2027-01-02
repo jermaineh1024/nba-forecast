@@ -13,8 +13,9 @@ from zoneinfo import ZoneInfo
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 WORK, OUT, ET, LAST_NIGHT = 'work', '_site', ZoneInfo('America/New_York'), '2027-04-12'   # the regular season is scored for the last time that morning
 LOOKS, LONGEST = ((50, 40), (20, 12)), 120   # every start gets a refresh in its last 50 minutes (aim for 40) and another in its last 20 (aim for 12); a run stays on at most 120 minutes for the next one
-REPLACE = {'sheets': 'sheet-data/sheets', 'trial': 'sheet-data/trial', 'uk': 'sheet-data/kentucky'}   # the newest one of the day counts
-ONCE = {'trial_results': 'sheet-data/trial_results', 'uk_said': 'sheet-data/kentucky_calls'}          # written once, like everything in record/
+REPLACE = {'sheets': 'sheet-data/sheets', 'trial': 'sheet-data/trial', 'uk': 'sheet-data/kentucky', 'picks': 'sheet-data/picks'}   # the newest one of the day counts
+ONCE = {'trial_results': 'sheet-data/trial_results', 'uk_said': 'sheet-data/kentucky_calls', 'picks_said': 'sheet-data/picks_said', 'picks_results': 'sheet-data/picks_results'}   # written once, like everything in record/
+KEEP = {'picks': 7}   # what the page shows is big, and a finished day lives on in picks_results
 RECORD = ('games', 'players', 'days', 'updates', 'update_players', 'results', 'result_players', 'weeks')
 problems = []
 
@@ -30,6 +31,7 @@ def save(path, file):
     if once and i in have: return
     have[i] = dict(id=i, data=json.load(open(file, encoding='utf-8')))
     if path.startswith('data/record/'): have[i]['version'] = 1
+    for old in sorted(have)[:-KEEP[c]] if c in KEEP else []: del have[old]
     with open(name+'.jsonl', 'w', encoding='utf-8') as f: f.writelines(json.dumps(have[k], ensure_ascii=False)+'\n' for k in sorted(have))
 
 
@@ -67,6 +69,15 @@ def nba(now):
     if 'NO GAMES TODAY' not in said: step('sheet/trial.py', 'run', 'engine', WORK, WORK+'/trial.json', '--prior', 'sheet-data/trial.jsonl'); save('trial/'+day, WORK+'/trial.json')
 
 
+def picks():
+    """The parlays, every player's chances, football, and how each finished day came out."""
+    code, _ = run('sheet/nfl.py', 'make', WORK)
+    if code: time.sleep(60); run('sheet/nfl.py', 'make', WORK)   # still nothing: picks.py keeps the last football that worked
+    file_all(step('sheet/picks.py', 'score', WORK, WORK+'/out_picks', 'sheet-data/picks_said.jsonl', 'sheet-data/picks_results.jsonl', '--picks', 'sheet-data/picks.jsonl', '--sheets', 'sheet-data/sheets.jsonl'))
+    said = step('sheet/picks.py', 'make', WORK, '--prior', 'sheet-data/picks.jsonl', '--done', 'sheet-data/picks_results.jsonl', '--results', 'record/results.jsonl')
+    for path, file in re.findall(r'^SAVE PICKS(?: ONCE)? (\S+) (.+?\.json)$', said, re.M): save(path, file)
+
+
 def kentucky():
     cmd = ('kentucky/uk_daily.py', WORK+'/uk', '--said', 'sheet-data/kentucky_calls.jsonl'); code, said = run(*cmd)
     if code: time.sleep(60); code, said = run(*cmd)
@@ -75,10 +86,10 @@ def kentucky():
 
 
 def today(now):
-    """Today's saved sheet and Kentucky numbers, when the older of the two was made, and every start time in them."""
-    day = f'{now:%Y-%m-%d}'; sheet, uk = ((read(REPLACE[k]).get(day) or {}).get('data') for k in ('sheets', 'uk')); at = lambda v: dt.datetime.fromisoformat(v.replace('Z', '+00:00')).astimezone(ET)
+    """Today's saved sheet, Kentucky and football numbers, when the older of the first two was made, and every start time in them."""
+    day = f'{now:%Y-%m-%d}'; sheet, uk, pk = ((read(REPLACE[k]).get(day) or {}).get('data') for k in ('sheets', 'uk', 'picks')); at = lambda v: dt.datetime.fromisoformat(v.replace('Z', '+00:00')).astimezone(ET)
     if not uk or (not sheet and day < LAST_NIGHT): return None
-    games = (sheet or {}).get('games', []); others = [q for part in ('hoops', 'other') for team in (uk.get(part) or {}).values() for q in team.get('games', []) if q.get('tip')]
+    games = (sheet or {}).get('games', []); others = [q for part in ('hoops', 'other') for team in (uk.get(part) or {}).values() for q in team.get('games', []) if q.get('tip')]+[g for g in ((pk or {}).get('nfl') or {}).get('games', []) if g['day'] == day]
     return min(at(d) for d in (uk['made'], (sheet or {}).get('made_at')) if d), [at(g['tip']) for g in games+others], [at(g['tip']) for g in games if g.get('not_reported')]
 
 
@@ -89,6 +100,7 @@ def due(now):
     made, tips, quiet = got
     if ago(made) < 10: return None
     if any(now < t and -ago(t) <= last and ago(made) > ago(t)+last for t in tips for last, _ in LOOKS): return 'a game starts soon'
+    if now.hour >= 10 > made.hour: return 'the morning refresh is due'   # last night is scored and today is locked at 10, even if the page was refreshed after midnight
     if now.hour*60+now.minute >= 17*60+40 and made.hour < 17: return 'the evening refresh is due'
     if ago(made) >= 100 and any(t > now for t in quiet): return "a team hadn't filed its injury report"
 
@@ -102,17 +114,9 @@ def upcoming(now):
     return None if wait > mins(LONGEST) else int(wait.total_seconds())
 
 
-def so_far():
-    """The live record with both sides on the same games: the winner the model locked that morning, and the favorite at DraftKings' last price before tip-off. avg counts the page's big number, the model and DraftKings averaged at the last refresh before each game."""
-    done = [d['data'] for d in read('record/results').values() if d['data'].get('status') == 'final']; R = [r for r in done if r.get('close_right') is not None]; bets = [r for r in done if r.get('test_bet_result') in ('won', 'lost')]; avg = lambda k: round(sum(r[k] for r in R)/len(R), 4)
-    shown = {d['data']['date']+g['away']+g['home']: (g['pick'], g['chance']+g['dk']['chance'] > 100) for d in read(REPLACE['sheets']).values() for g in d['data']['games'] if (g.get('dk') or {}).get('chance') is not None}; A = [(shown[k], r['winner']) for r in done if (k := r['date']+r['away']+r['home']) in shown]
-    if R: return dict(avg=sum((w == pick) == ours for (pick, ours), w in A), avg_of=len(A), games=len(R), no_price=len(done)-len(R), mine=sum(r['my_right'] for r in R), book=sum(r['close_right'] for r in R), split=sum(r['my_right'] != r['close_right'] for r in R), split_mine=sum(r['my_right'] > r['close_right'] for r in R), brier_mine=avg('brier_mine'), brier_book=avg('brier_book_at_close'), bets_won=sum(r['test_bet_result'] == 'won' for r in bets), bets_lost=sum(r['test_bet_result'] == 'lost' for r in bets), bets_profit=round(sum(r.get('test_bet_profit') or 0 for r in bets)))
-
-
 def build():
     os.makedirs(OUT, exist_ok=True); last = lambda name, n: [d['data'] for _, d in sorted(read(name).items())[-n:]]
-    data = dict(sheets=last(REPLACE['sheets'], 10), trial=last(REPLACE['trial'], 10), trial_results=last(ONCE['trial_results'], 400), uk=last(REPLACE['uk'], 1), live_results=[])
-    for s in data['sheets']: s['record'] = so_far()   # the sheet's own count set 15 of the model's games beside 9 of DraftKings'
+    data = dict(picks=last(REPLACE['picks'], 2), picks_results=last(ONCE['picks_results'], 20), trial_results=last(ONCE['trial_results'], 400), uk=last(REPLACE['uk'], 1), live_results=[])
     json.dump(data, open(OUT+'/data.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); shutil.copyfile('site/page.html', OUT+'/index.html'); print('page built:', {k: len(v) for k, v in data.items()}, os.path.getsize(OUT+'/data.json')//1024, 'KB')
 
 
@@ -125,9 +129,9 @@ if __name__ == '__main__':
         s = upcoming(dt.datetime.now(ET)); print(f'staying on {s//60} minutes for the next refresh' if s else 'nothing close enough to stay on for', file=sys.stderr); print(f'wait={s or ""}'); sys.exit()
     if sys.argv[1:] != ['build']:
         now = dt.datetime.now(ET)
-        for name, job in (('NBA', lambda: nba(now) if f'{now:%Y-%m-%d}' <= LAST_NIGHT else None), ('Kentucky', kentucky)):
+        for name, job in (('NBA', lambda: nba(now) if f'{now:%Y-%m-%d}' <= LAST_NIGHT else None), ('Picks', picks), ('Kentucky', kentucky)):
             try: job()
             except Exception as e: problems.append(f'{name}: {e}')
     build()
     for p in problems: print('::warning::'+p)
-    if len(problems) == 2: sys.exit('nothing could be refreshed')
+    if len(problems) == 3: sys.exit('nothing could be refreshed')
